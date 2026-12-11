@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Suivi 100 % Leonida</title>
+<meta name="claude:search" content="Application de suivi de progression GTA VI sans spoiler, au style néon de nuit. Des onglets en bas (histoire, annexes, inconnus, activités, compteurs, carte, trophées) listent chaque mission par son nom ; on la valide, puis on la note de une à cinq étoiles. Suivi des trophées PS5 ou des succès Xbox, et plan schématique de Leonida avec méditations, opérations de gangs, chambres fortes et voitures à cocher par zone. Équivalent d'un tracker de trophées ou d'une checklist 100 %.">
+<meta name="theme-color" content="#14091f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Kanit:ital,wght@1,700;1,800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, joueur la nuit, zéro spoiler
+   IDEA un tableau de bord de Vice City la nuit : néons rose et cyan sur violet profond
+   PICTURE bandeau synthwave (soleil rayé, palmiers, horizon quadrillé) avec le grand % et le ruban de 91 missions
+   COLOUR nuit #14091f, rose néon #ff3ea5, cyan #29e0ff, or des trophées #ffc53d
+   TYPE Kanit italique 800 + Inter
+   LAYOUT bandeau, liste en une colonne, barre d'onglets en bas, fiches en panneau du bas */
+:root{color-scheme:dark;--bg:#14091f;--card:#1e0f2e;--card2:#26133a;--line:#33204a;--ink:#f6ecff;--mute:#b7a2cc;--pink:#ff3ea5;--cyan:#29e0ff;--gold:#ffc53d}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+h1,h2,.big{font-family:Kanit,"Arial Black",sans-serif;font-style:italic;font-weight:800;letter-spacing:-.01em;line-height:1.05;margin:0}
+.band{padding:clamp(18px,4vw,40px) max(5vw,16px,env(safe-area-inset-left,0px))}
+.wrap{max-width:900px;margin:0 auto}
+.hero{background:linear-gradient(180deg,#1b0b33 0%,#3b0f4d 62%,#6e1460 100%);position:relative;overflow:hidden;padding-top:max(18px,env(safe-area-inset-top))}
+.hero>svg{position:absolute;inset:auto 0 0 0;width:100%;height:62%;pointer-events:none}
+.hero .wrap{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 26px;align-items:end}
+.top{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.top h1{font-size:clamp(22px,4vw,34px)}
+.who{font-size:13px;color:var(--mute);text-align:right;white-space:nowrap}
+.who b{color:var(--cyan)}
+.big{font-size:clamp(64px,12vw,120px);line-height:.95;white-space:nowrap;color:#fff;text-shadow:0 0 24px rgba(255,62,165,.8)}
+.big small{font-size:.3em;text-shadow:none;margin-left:6px}
+.sub{margin:0;padding-bottom:10px;max-width:34em;color:#e9dcf5}
+.rib{grid-column:1/-1;display:flex;gap:2px;margin-top:14px;height:34px}
+.rib i{flex:1;border-radius:2px;background:rgba(255,255,255,.12)}
+.rib i.on{background:var(--cyan);box-shadow:0 0 6px rgba(41,224,255,.6)}.rib i.cur{background:var(--pink)}
+.rib b{width:6px}
+.chips{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:#e2d3f0;margin-top:8px}
+.intro{color:var(--mute);margin:20px 0 0;max-width:46em}
+.sec{margin-top:26px}
+.sec header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-bottom:2px solid var(--pink);padding-bottom:8px}
+.sec h2{font-size:clamp(20px,3vw,26px);color:var(--cyan)}
+.sec header span{font-weight:600;color:var(--mute);white-space:nowrap;font-size:14px}
+.meta{color:var(--mute);font-size:14px;margin:6px 0 0}
+.it{display:grid;grid-template-columns:2.6em minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;min-height:56px;padding:8px 0;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer;border-radius:0}
+.it:hover .nm{color:#fff;text-decoration:underline;text-decoration-color:var(--pink)}
+.it .n{font-variant-numeric:tabular-nums;color:var(--mute);font-size:14px;text-align:right}
+.it .nm{font-weight:600}
+.it .nm small{display:block;font-weight:400;color:var(--mute);font-size:14px}
+.it .nm small .stars{color:var(--gold)}
+.st{font-size:13px;font-weight:700;white-space:nowrap;padding:4px 10px;border-radius:6px;background:var(--line);color:var(--mute)}
+.it.done .st{background:rgba(41,224,255,.14);color:var(--cyan)}
+.it.next{background:rgba(255,62,165,.1);border:1px solid var(--pink);border-radius:10px;padding-inline:0 10px;margin:6px 0}
+.orig{font-size:11px;color:var(--mute);font-weight:400}
+.it.next .st{background:var(--pink);color:#fff}
+.lock{display:flex;gap:12px;align-items:center;padding:14px 0;color:var(--mute);border-bottom:1px solid var(--line)}
+.lock svg{flex:none}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 8px;border-radius:6px;background:rgba(41,224,255,.14);color:var(--cyan);margin:2px 4px 0 0}
+.tag.warn{background:rgba(255,62,165,.16);color:#ff8ccb}
+.cnt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.cnt .bar{grid-column:1/-1;height:6px;border-radius:3px;background:var(--line);overflow:hidden}.cnt .bar b{display:block;height:100%;background:linear-gradient(90deg,var(--pink),var(--cyan))}
+.ctr{display:flex;align-items:center;gap:6px}.ctr output{min-width:5.5em;text-align:center;font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+button{font:600 15px Inter,sans-serif;min-height:44px;min-width:44px;border-radius:10px;border:1px solid #4a3166;background:var(--card2);color:var(--ink);cursor:pointer;padding:0 14px}
+button:hover{border-color:var(--pink)}
+button.pri{background:var(--pink);border-color:var(--pink);color:#fff}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+input,textarea{font:16px Inter,sans-serif;color:var(--ink);background:#120820;border:1px solid #4a3166;border-radius:10px;padding:9px 12px;min-height:44px;width:100%}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;background:rgba(15,7,24,.94);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+.tabs .wrap{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;max-width:760px}
+.mapwrap{display:grid;gap:20px;margin-top:16px}
+@media(min-width:900px){.mapwrap{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start}.mapcol{position:sticky;top:12px}}
+.mapbox{position:relative;aspect-ratio:1000/1010;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#6fa6be}
+.mapbox{max-height:80vh}
+.mapbox svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+.mapbox.add svg{cursor:crosshair}
+.mapbox.full{position:fixed;inset:0;z-index:70;max-height:none;aspect-ratio:auto!important;border-radius:0;border:0}
+.mctl{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px;z-index:2}
+.mctl button{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:rgba(20,9,31,.88);color:var(--ink);font:700 20px Inter,sans-serif;display:grid;place-items:center;padding:0}
+.mctl button[aria-pressed=true]{background:var(--pink);border-color:var(--pink);color:#fff}
+.mhint{position:absolute;left:10px;bottom:10px;right:64px;z-index:2;background:rgba(20,9,31,.9);border:1px solid var(--pink);border-radius:12px;padding:8px 12px;font-size:14px}
+.mapbox .pin{cursor:pointer}
+.basebar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.basebar label.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600;font-size:14px}
+.basebar input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
+.basebar label.btn:focus-within{outline:2px solid var(--cyan)}
+.mapbox .reg{cursor:pointer}
+.mapbox .reg:focus-visible{outline:none;stroke:var(--cyan);stroke-width:6}
+.chiprow{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chiprow button{min-height:40px;font-size:14px;border-radius:99px;display:flex;align-items:center;gap:6px}
+.chiprow button[aria-pressed=true]{border-color:var(--cyan);background:rgba(41,224,255,.12)}
+.chiprow i{width:11px;height:11px;border-radius:50%;display:inline-block}
+.chiprow span{color:var(--mute);font-weight:400;font-variant-numeric:tabular-nums}
+.mrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.mrow b{font-weight:600}
+.mrow small{display:block;color:var(--mute);font-size:14px;margin-top:2px}
+.mrow.ok b{color:var(--cyan)}
+.mck{display:flex;gap:6px}
+.mck button{min-height:40px;font-size:13px;padding:0 10px}
+.mck button[aria-pressed=true]{background:rgba(41,224,255,.16);border-color:var(--cyan);color:var(--cyan)}
+.lh{display:flex;align-items:center;gap:8px;margin:18px 0 0;font-weight:700}
+.lh i{width:12px;height:12px;border-radius:50%}
+.lh span{font-weight:400;color:var(--mute);font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:24px}
+.card h2{font-size:22px;color:var(--cyan)}
+.tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:56px;padding:4px 1px;border-radius:12px;color:var(--mute);text-decoration:none;font-weight:600;font-size:11px;line-height:1.1;text-align:center}
+.tabs a svg{width:23px;height:23px}
+.tabs a[aria-current=page]{color:var(--pink);background:rgba(255,62,165,.12)}
+dialog{border:0;padding:0;background:var(--card);color:var(--ink);width:min(560px,100%);max-height:90vh;border-radius:18px;border-top:2px solid var(--pink)}
+dialog::backdrop{background:rgba(5,0,12,.7)}
+@media(max-width:600px){dialog{margin:auto 0 0;max-width:100%;border-radius:18px 18px 0 0}}
+.sh{padding:22px 22px calc(22px + env(safe-area-inset-bottom))}
+.sh .k{color:var(--mute);font-size:14px;margin:0 0 6px}
+.sh h2{font-size:28px;margin-bottom:8px}
+.sh p{margin:12px 0 0}
+.sh label{display:block;margin:16px 0 4px;font-size:14px;color:var(--mute)}
+.sh .src{font-size:14px;color:var(--mute)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:18px}
+.starsel{display:flex;gap:6px;margin-top:10px}
+.starsel button{font-size:28px;line-height:1;padding:0;width:52px;height:52px;color:#5b4477;background:#120820}
+.starsel button.on{color:var(--gold);border-color:var(--gold);text-shadow:0 0 10px rgba(255,197,61,.6)}
+.tg{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.tg button{min-height:38px;font-size:14px;border-radius:99px}
+.tg button[aria-pressed=true]{background:rgba(41,224,255,.16);border-color:var(--cyan);color:var(--cyan)}
+.comm{margin-top:12px;padding:10px 12px;border-radius:10px;background:#120820;font-size:14px;color:var(--mute)}
+.comm b{color:var(--gold)}
+.plat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+.plat button{min-height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:18px;border-radius:16px;border-width:2px}
+.plat button small{font-weight:400;font-size:13px;color:var(--mute)}
+.plat button.on{border-color:var(--pink);background:rgba(255,62,165,.12)}
+.tsum{display:grid;grid-template-columns:repeat(auto-fit,minmax(4.6em,1fr));gap:10px;margin-top:20px}
+.tsum div{background:var(--card);border-radius:12px;padding:12px;border:1px solid var(--line)}
+.tsum b{display:block;font:italic 800 clamp(20px,5vw,28px) Kanit,sans-serif;white-space:nowrap}
+.tsum span{font-size:13px;color:var(--mute)}
+.gr{width:2.2em;height:2.2em;border-radius:50%;display:grid;place-items:center;justify-self:end;color:#1a0d26}
+.gr svg{width:60%;height:60%}
+.gp{background:linear-gradient(135deg,#e8f4ff,#9fc3e6)}.go{background:linear-gradient(135deg,#ffe28a,#d79b1e)}.ga{background:linear-gradient(135deg,#f1f1f4,#9aa0ab)}.gb{background:linear-gradient(135deg,#f0b07a,#a5582a)}
+.gx{justify-self:end;font:700 13px Inter;color:var(--cyan);white-space:nowrap;font-variant-numeric:tabular-nums}
+.it.got .nm{color:var(--gold)}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#f6ecff;color:#14091f;padding:10px 14px;border-radius:12px;display:none;gap:12px;align-items:center;z-index:20;max-width:92vw;font-weight:600}
+.toast.on{display:flex}.toast button{min-height:36px;background:transparent;color:#c2147a;border-color:#c2147a}
+footer{color:var(--mute);font-size:14px}footer p{max-width:62em}
+@media(max-width:600px){.hero .wrap{grid-template-columns:1fr}.hero>svg{height:36%}.rib{height:26px;gap:1px}.rib b{width:3px}.it{grid-template-columns:2.2em minmax(0,1fr) auto;gap:8px}.tabs a{font-size:9.5px}.tabs a svg{width:21px;height:21px}}
+@media(prefers-reduced-motion:no-preference){.it.next{animation:pop .5s ease-out}@keyframes pop{from{transform:translateY(6px);opacity:.3}}}
+</style>
+</head>
+<body>
+<section class="band hero">
+<svg viewBox="0 0 1200 320" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<defs><linearGradient id="sun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd25a"/><stop offset="1" stop-color="#ff3ea5"/></linearGradient>
+<clipPath id="cut"><rect x="0" y="0" width="1200" height="168"/><rect x="0" y="176" width="1200" height="12"/><rect x="0" y="194" width="1200" height="9"/><rect x="0" y="209" width="1200" height="6"/><rect x="0" y="221" width="1200" height="4"/></clipPath></defs>
+<circle cx="1060" cy="230" r="105" fill="url(#sun)" clip-path="url(#cut)" opacity=".9"/>
+<rect y="232" width="1200" height="90" fill="#13061f"/>
+<g id="grid" stroke="#29e0ff" stroke-opacity=".35" stroke-width="1.2"></g>
+<g id="palms" fill="none" stroke="#0d0416" stroke-linecap="round"></g>
+</svg>
+<div class="wrap">
+<div class="top"><h1>Ma route vers le 100 %</h1><div class="who" id="who"></div></div>
+<div class="big" id="big"></div>
+<p class="sub" id="sub"></p>
+<div class="rib" id="rib" aria-hidden="true"></div>
+<div class="chips" id="chips"></div>
+</div>
+</section>
+<main class="band" style="padding-top:0"><div class="wrap" id="view"></div></main>
+<footer class="band"><div class="wrap">
+<p>Missions, trophées et objectifs du 100 % : GTA Bites, Timesaver et Push Square (relevés en décembre 2026). Les noms de missions sont traduits par nos soins ; le titre original figure dans chaque fiche. Les noms de trophées restent ceux du jeu.</p>
+<p>Application de fan gratuite, non affiliée à Rockstar Games ni à Take-Two Interactive, ni aux constructeurs de consoles. Grand Theft Auto et GTA sont des marques de Take-Two Interactive. Vos notes et commentaires écrits restent privés ; seules les étoiles et les étiquettes de vos avis alimentent la moyenne des joueurs.</p>
+<p id="footlinks"><a href="mentions.html" style="color:var(--cyan)">Mentions légales et confidentialité</a></p>
+</div></footer>
+<nav class="tabs" aria-label="Catégories"><div class="wrap" id="tabs"></div></nav>
+<dialog id="dlg"><div class="sh" id="sh"></div></dialog>
+<div class="toast" id="toast" role="status"><span id="tm"></span><button id="undo">Annuler</button></div>
+<script src="data.js"></script><script src="basemap.js"></script>
+<script>
+{
+const NOTE={
+'Prologue':'Jouée avec Lucia : on découvre son passé et comment elle s\'est retrouvée en prison.',
+'Gone Fishing':'Première mission de Jason dans les Leonida Keys.',
+'Unwanted Attention':'Jason va voir Cal Hampton, qui aide aux opérations de contrebande de Brian. Il faut voler la Phoenix, une étape où beaucoup de joueurs bloquent.',
+'Pipework':'En collectant les loyers pour Brian, Jason arrive chez Mandy. La mission se termine sur un choix.',
+'Island Dreams':'Débloque les plongées au trésor de Kenton dans les Keys.',
+'Down to Earth':'Après cette mission, un matin, suivez Lucia sur le balcon pour méditer : c\'est le seul trophée qu\'on peut rater (Positive Mental Attitude).',
+'Coming Home':'Lucia appelle Jason : elle va sortir. Il va la chercher à la prison, puis ils fêtent leurs retrouvailles au Rusty Anchor, où une bagarre éclate avant l\'arrivée de la police. Accepter ou refuser de danser compte pour votre relation. Lucia devient jouable. Conseil : réparez la maison de Jason avant.',
+'Tourist Trap':'Point de non-retour du chapitre 1.',
+'What\'s in the Bag?':'Arrivée à Port Gellhorn.',
+'Moses':'Ouvre la vente de voitures volées à Moses, de 1 000 à 3 000 $ par voiture.',
+'Coffee Break':'À partir d\'ici, vous passez librement de Jason à Lucia (maintenir Droite sur la croix directionnelle) et donnez des ordres à votre partenaire.',
+'Checking Out':'Point de non-retour du chapitre 2. Ensuite, l\'étape de préparation du départ pour Vice City demande 15 000 $ : volez des voitures pour Moses si besoin.',
+'First Impressions':'Première rencontre avec Raul.',
+'Steal the Zorrusso for Randy':'Présente Randy et ouvre sa liste de voitures haut de gamme, payées 30 000 à 35 000 $ chacune si elles sont livrées intactes.',
+'Sinfrontera National Bank':'Le braquage vu dans la bande-annonce 2 : Lucia tient les guichetiers en joue, Jason gère les otages. Une étape vers « Le braquage du cartel ».',
+'The Cartel Heist':'Grand braquage final du chapitre 3, préparé par plusieurs missions (« Expert en sécurité », « Le chaînon manquant », « Le mot de sécurité »…). Longue préparation avec des choix de planification.',
+'VCIA Takedown':'Braquage du chapitre 4, avec ses propres missions de préparation et des choix de planification.',
+'Sunset':'Point de non-retour du chapitre 4.',
+'Protective Custody':'Les choix commencent ici. Votre fin dépend de cette mission et de la finale, de la relation Jason-Lucia, de l\'épargne familiale et de votre profil criminel. Faites une sauvegarde manuelle avant : le jeu ne permet pas de rejouer une mission.',
+'The End of the Road':'La finale. Après le générique, le jeu vous replace juste avant, pour voir d\'autres fins sans recommencer.'
+};
+const GR={p:['Platine','gp'],o:['Or','go'],a:['Argent','ga'],b:['Bronze','gb']};
+const TAGS=['Fun','Mémorable','Difficile','Facile','Longue','Frustrante'];
+const ic=d=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
+const CUP='<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8M9 17h6"/>';
+const TABS=[{id:'histoire',s:'Histoire',i:ic('<path d="M4 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4z"/><path d="M20 4h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z"/>')},
+{id:'optionnelles',s:'Annexes',i:ic('<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>')},
+{id:'inconnus',s:'Inconnus',i:ic('<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>')},
+{id:'activites',s:'Activités',i:ic('<path d="M12 21v-9"/><path d="M12 12C10 8 6 7 3 8c3 0 6 1 9 4z"/><path d="M12 12c2-4 6-5 9-4-3 0-6 1-9 4z"/><path d="M12 12c-1-4 1-7 3-8-1 2-2 5-3 8z"/><path d="M8 21h8"/>')},
+{id:'compteurs',s:'Compteurs',i:ic('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>')},
+{id:'carte',s:'Carte',i:ic('<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>')},
+{id:'trophees',s:'Trophées',i:ic(CUP)}];
+const T=n=>FR[n]||n;
+const PNR={'Tourist Trap':0,'Checking Out':1,'The Cartel Heist':2,'Sunset':3};
+const STORY=[];CH.forEach((c,ci)=>c.m.forEach(n=>STORY.push({id:'s'+STORY.length,n,ci})));
+const START=CH.map((c,i)=>CH.slice(0,i).reduce((s,x)=>s+x.m.length,0));
+const KEY='suivi-gta6-v2';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const blank=()=>({story:0,opt:{},sf:{},act:{},cnt:{},max:{},notes:{},plat:null,tro:{},rev:{},rate:{},map:{},pins:[],cf:{},vote:{}});
+let S,tab='histoire',undo=[],tt,COMM={},SEL='vice',LON={med:1,gang:1,vault:1,randy:1},HIDE=false,FOC='',VB=null,ADD=false,BASE='plan',BGURL=null,BGR=1.01,DRAGGED=false,FULL=false,CP=[],CNF={},SHOWC=true;
+/* Lien de soutien (Ko-fi, Tipeee…) : collez votre adresse ici pour afficher le bouton « Soutenir le projet » */
+const DON='';
+if(DON)document.getElementById('footlinks').insertAdjacentHTML('afterbegin','<a href="'+DON+'" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;min-height:44px;padding:0 16px;margin-right:12px;border-radius:999px;background:var(--pink);color:#fff;font-weight:700;text-decoration:none">♥ Soutenir le projet</a>');
+const R={db:null,uid:null,ref:null,on:false,busy:false,again:false,last:'',lastPub:''};
+const load=d=>{try{const v=d&&'story' in d?d:JSON.parse(localStorage.getItem(KEY));if(v&&typeof v.story==='number')return Object.assign(blank(),v)}catch(e){}return blank()};
+const plat=()=>S.plat==='xb'?'xb':'ps';
+const tName=()=>plat()==='xb'?'Succès':'Trophées';
+const snap=()=>{undo.push(JSON.stringify(S));if(undo.length>60)undo.shift()};
+const toast=m=>{$('#tm').textContent=m;$('#toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('#toast').classList.remove('on'),4000)};
+const reached=ch=>S.story>=START[ch];
+const curCh=()=>{const i=CH.findIndex((c,k)=>S.story<START[k]+c.m.length);return i<0?CH.length-1:i};
+const lockIcon='<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2" fill="currentColor" opacity=".3"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="2" fill="none"/></svg>';
+const lockRow=t=>'<div class="lock">'+lockIcon+'<span>'+t+'</span></div>';
+const pl=(n,a,b)=>n+' '+(n>1?b:a);
+const maxOf=c=>S.max[c.id]||c.max;
+const stars=n=>'★'.repeat(n)+'☆'.repeat(5-n);
+const fmt=n=>String(n).replace('.',',');
+const sIdx=n=>STORY.findIndex(m=>m.n===n);
+const auto=t=>{if(t.m)return S.story>sIdx(t.m);if(t.f){const f=SF.find(x=>x.who===t.f);return (S.sf[f.id]||0)>=f.m.length}if(t.g==='p')return TR.filter(x=>x.g!=='p').every(got);return false};
+const got=t=>!!S.tro[t.id]||auto(t);
+const mDone=m=>m.k===2?(S.map[m.id+'J']?1:0)+(S.map[m.id+'L']?1:0):(S.map[m.id]?1:0);
+const mTot=m=>m.k||1;
+const lSum=(l,f)=>MI.filter(m=>m.l===l).reduce((s,m)=>s+f(m),0);
+const synced=c=>Object.keys(ML).find(k=>ML[k].cnt===c.id);
+const cv=c=>{if(c.sum)return Math.max(S.cnt[c.id]||0,c.sum.reduce((s,i)=>s+(S.cnt[i]||0),0));const l=synced(c);return l?Math.max(S.cnt[c.id]||0,lSum(l,mDone)):(S.cnt[c.id]||0)};
+
+/* Sauvegarde : sur l'appareil, et sur le compte quand il est disponible */
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+  if(R.on){clearTimeout(R.t);R.t=setTimeout(push,800)}
+}
+async function push(){
+  if(R.busy){R.again=true;return}
+  R.busy=true;
+  try{
+    const all=JSON.stringify(S);
+    if(all!==R.last){await R.ref.set(JSON.parse(all));R.last=all}
+    const pub={};Object.keys(S.rate).forEach(k=>{const r=S.rate[k];pub[k]={s:r.s,t:r.t||[]}});
+    const ps=JSON.stringify(pub);
+    if(ps!==R.lastPub){await R.db.doc('notes/'+R.uid).set({r:pub,p:S.plat||'',at:Date.now()});R.lastPub=ps}
+    const sp=S.pins.filter(q=>q.sh&&q.b==='plan').map(q=>({id:q.id,c:q.c,x:q.x,y:q.y,n:(q.n||'').slice(0,40)})),sps=JSON.stringify(sp);
+    if(sps!==R.lastPins){await R.db.doc('pins/'+R.uid).set({p:sp,at:Date.now()});R.lastPins=sps}
+    const vs=JSON.stringify(S.vote);if(vs!==R.lastVote){await R.db.doc('conf/'+R.uid).set({v:S.vote,at:Date.now()});R.lastVote=vs}
+  }catch(e){}
+  R.busy=false;if(R.again){R.again=false;push()}
+}
+async function connect(){
+  try{
+    if(!window.claude||!window.claude.use)return;
+    const [db,user]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);
+    if(!db||!user)return;
+    const uid=await user.id();if(!uid)return;
+    R.db=db;R.uid=uid;R.ref=db.collection('data/users/'+uid).doc('etat');
+    const sn=await Promise.race([R.ref.get(),new Promise((_,rej)=>setTimeout(()=>rej('délai'),10000))]);
+    if(sn.exists){const loc=S;S=Object.assign(blank(),sn.data());if(!S.plat&&loc.plat)S.plat=loc.plat;R.last=JSON.stringify(S)}
+    else if(sn.metadata&&sn.metadata.fromCache)return;
+    R.on=true;render();
+    db.collection('notes').onSnapshot(q=>{const agg={};q.docs.forEach(d=>{const r=(d.data()||{}).r||{};Object.keys(r).forEach(k=>{const v=+r[k].s;if(v>=1&&v<=5){const a=agg[k]||(agg[k]={n:0,sum:0,t:{}});a.n++;a.sum+=v;(r[k].t||[]).forEach(x=>{if(TAGS.includes(x))a.t[x]=(a.t[x]||0)+1})}})});COMM=agg},()=>{});
+    db.collection('pins').onSnapshot(q=>{const out=[];q.docs.forEach(d=>{if(d.id===R.uid)return;((d.data()||{}).p||[]).slice(0,500).forEach(o=>{if(o&&PCM[o.c]&&o.x>=0&&o.x<=1&&o.y>=0&&o.y<=1&&typeof o.id==='string')out.push({k:d.id+'.'+o.id,c:o.c,x:+o.x,y:+o.y,n:String(o.n||'').slice(0,40)})})});CP=out;if(tab==='carte'&&!$('#dlg').open)render()},()=>{});
+    db.collection('conf').onSnapshot(q=>{const a={};q.docs.forEach(d=>{const v=(d.data()||{}).v||{};Object.keys(v).forEach(k=>{const o=a[k]||(a[k]={ok:0,bad:0});if(v[k]===1)o.ok++;else if(v[k]===-1)o.bad++})});CNF=a;if(tab==='carte'&&!$('#dlg').open)render()},()=>{});
+  }catch(e){}
+}
+
+function hero(){
+  const p=Math.floor(S.story/STORY.length*1000)/10,c=curCh();
+  $('#big').innerHTML=fmt(p)+'<small>% de l\'histoire</small>';
+  $('#sub').textContent=S.story>=STORY.length?'Histoire terminée. Place aux missions annexes et aux trophées.':'Chapitre '+(c+1)+', mission '+(S.story+1)+' sur '+STORY.length+'. '+pl(STORY.length-S.story,'mission reste','missions restent')+' à découvrir.';
+  $('#who').innerHTML=(S.plat?'<b>'+(plat()==='xb'?'Xbox Series':'PS5')+'</b><br>':'')+(R.on?'Synchronisé avec votre compte':'Enregistré sur cet appareil');
+  $('#rib').innerHTML=CH.map((ch,ci)=>ch.m.map((_,k)=>{const i=START[ci]+k;return '<i class="'+(i<S.story?'on':i===S.story?'cur':'')+'"></i>'}).join('')).join('<b></b>');
+  const tg=TR.filter(got),sfAll=SF.reduce((s,f)=>s+f.m.length,0),sfD=SF.reduce((s,f)=>s+(S.sf[f.id]||0),0);
+  $('#chips').innerHTML='<span>Optionnelles '+OPT.filter(o=>S.opt[o.id]).length+'/'+OPT.length+'</span><span>Inconnus '+sfD+'/'+sfAll+'</span><span>Activités '+ACT.filter(a=>S.act[a.id]).length+'/'+ACT.length+'</span><span>Carte '+MI.reduce((s,m)=>s+mDone(m),0)+'/'+MI.reduce((s,m)=>s+mTot(m),0)+'</span><span>'+tName()+' '+(plat()==='xb'?tg.reduce((s,t)=>s+t.x,0)+' G / 1 000':tg.length+'/'+TR.length)+'</span>';
+  $('#tabs').innerHTML=TABS.map(t=>'<a href="#'+t.id+'"'+(t.id===tab?' aria-current="page"':'')+'>'+t.i+'<span>'+(t.id==='trophees'?tName():t.s)+'</span></a>').join('');
+}
+const row=(id,n,name,sub,state,cls)=>'<button class="it '+cls+'" data-open="'+id+'"><span class="n">'+n+'</span><span class="nm">'+esc(T(name))+(sub?'<small>'+sub+'</small>':'')+'</span><span class="st">'+state+'</span></button>';
+const rsub=id=>S.rate[id]?'<span class="stars">'+stars(S.rate[id].s)+'</span>':'';
+function vHistoire(){
+  let h='<p class="intro">Touchez une mission pour lire son résumé. Validez-la, notez-la, et la suivante se dévoile.</p>';
+  CH.forEach((ch,ci)=>{
+    if(!reached(ci)){h+='<section class="sec"><header><h2>Chapitre '+(ci+1)+'</h2><span>'+ch.m.length+' missions</span></header>'+lockRow('Se dévoile à la fin du chapitre '+ci+'.')+'</section>';return}
+    const done=Math.max(0,Math.min(ch.m.length,S.story-START[ci]));
+    h+='<section class="sec"><header><h2>Chapitre '+(ci+1)+' · '+esc(ch.t)+'</h2><span>'+done+'/'+ch.m.length+'</span></header>';
+    ch.m.forEach((n,k)=>{const i=START[ci]+k;if(i<S.story)h+=row('s'+i,i+1,n,rsub('s'+i),'Faite ✓','done');else if(i===S.story)h+=row('s'+i,i+1,n,'Mission en cours','À valider','next')});
+    const left=ch.m.length-done-(S.story<START[ci]+ch.m.length?1:0);
+    if(left>0)h+=lockRow(pl(left,'mission verrouillée','missions verrouillées')+' dans ce chapitre.');
+    h+='</section>';
+  });
+  h+='<section class="sec"><header><h2>Reprendre ma partie</h2></header><p class="meta">Indiquez combien de missions principales vous avez déjà terminées (0 à 91). Elles seront validées d\'un coup ; les suivantes restent cachées.</p><form id="resume" style="display:flex;gap:8px;margin-top:10px;max-width:420px"><input id="r-n" type="number" min="0" max="91" inputmode="numeric" value="'+S.story+'" aria-label="Missions terminées"><button class="pri">Appliquer</button></form><div class="acts" style="justify-content:flex-start"><button id="reset">Tout remettre à zéro</button></div></section>';
+  return h;
+}
+function vOpt(){
+  let h='<p class="intro">Missions facultatives, par chapitre. Elles apparaissent quand vous atteignez leur chapitre. Les manquables disparaissent si l\'histoire avance trop, mais ne bloquent ni trophée ni 100 %.</p>';
+  CH.forEach((ch,ci)=>{const os=OPT.filter(o=>o.ch===ci);if(!os.length)return;
+    h+='<section class="sec"><header><h2>Chapitre '+(ci+1)+'</h2><span>'+os.filter(o=>S.opt[o.id]).length+'/'+os.length+'</span></header>';
+    h+=reached(ci)?os.map((o,k)=>row(o.id,k+1,o.n,(o.miss?'<span class="tag warn">Manquable</span> ':'')+rsub(o.id),S.opt[o.id]?'Faite ✓':'À faire',S.opt[o.id]?'done':'')).join(''):lockRow(pl(os.length,'mission cachée','missions cachées')+' jusqu\'au chapitre '+(ci+1)+'.');
+    h+='</section>'});
+  return h;
+}
+function vSf(){
+  let h='<p class="intro">Les histoires des personnages étranges de Leonida. Chaque personnage apparaît à son chapitre, et ses missions se dévoilent une par une.</p>';
+  const hid={};
+  SF.forEach(f=>{
+    if(!reached(f.ch)){hid[f.ch]=(hid[f.ch]||0)+1;return}
+    const d=S.sf[f.id]||0;
+    h+='<section class="sec"><header><h2>'+esc(f.who)+'</h2><span>'+d+'/'+f.m.length+'</span></header>'+(f.only?'<p class="meta"><span class="tag">'+f.only+'</span></p>':'');
+    f.m.forEach((n,k)=>{const id=f.id+'-'+k;if(k<d)h+=row(id,k+1,n,rsub(id),'Faite ✓','done');else if(k===d)h+=row(id,k+1,n,'Mission suivante','À valider','next')});
+    if(f.m.length-d-1>0)h+=lockRow(pl(f.m.length-d-1,'mission verrouillée','missions verrouillées')+'.');
+    h+='</section>'});
+  Object.keys(hid).forEach(c=>h+='<section class="sec"><header><h2>Chapitre '+(+c+1)+'</h2></header>'+lockRow(pl(hid[c],'personnage apparaît','personnages apparaissent')+' à ce chapitre.')+'</section>');
+  return h;
+}
+function vAct(){
+  const ws=[...new Set(ACT.map(a=>a.w))];
+  return '<p class="intro">Les activités de Leonida. Les essayer toutes une fois débloque le trophée Master of None. Fléchettes, bowling et parc d\'attractions ont été coupés du jeu.</p>'+ws.map(w=>{const as=ACT.filter(a=>a.w===w);
+    return '<section class="sec"><header><h2>'+w+'</h2><span>'+as.filter(a=>S.act[a.id]).length+'/'+as.length+'</span></header>'+as.map((a,k)=>row(a.id,k+1,a.n,esc(a.note),S.act[a.id]?'Faite ✓':'À faire',S.act[a.id]?'done':'')).join('')+'</section>'}).join('');
+}
+function vCnt(){
+  return '<p class="intro">Ce que demande l\'écran 100 % du jeu (trophée A Long Road). Certaines lignes n\'exigent qu\'une partie du total. Touchez un nom pour corriger l\'objectif.</p><section class="sec"><header><h2>Objectifs du 100 %</h2></header>'+CNT.map(c=>{const v=cv(c),m=maxOf(c),l=synced(c);
+    return '<div class="cnt"><button class="it" style="min-height:44px;border:0;padding:0;grid-template-columns:1fr" data-max="'+c.id+'"><span class="nm">'+esc(c.n)+'<small>'+esc(c.note)+'</small></span></button>'+(c.sum?'<div class="ctr"><output>'+v+' / '+m+'</output><span class="meta" style="font-size:13px">Somme des sauts, ponts, lames et BASE (plus bas)</span></div>':l?'<div class="ctr"><output>'+v+' / '+m+'</output><a href="#carte" data-lay-go="'+l+'" style="color:var(--cyan);font-weight:600;font-size:14px;padding:10px 4px">Carte</a></div>':'<div class="ctr"><button data-c="-1" data-id="'+c.id+'" aria-label="Moins">−</button><output>'+v+' / '+m+'</output><button data-c="1" data-id="'+c.id+'" aria-label="Plus">+</button></div>')+'<div class="bar"><b style="width:'+Math.min(100,v/m*100)+'%"></b></div></div>'}).join('')+'</section>';
+}
+function vTro(){
+  const xb=plat()==='xb',g=TR.filter(got);
+  let h='<div class="tsum">';
+  if(xb)h+='<div><b>'+g.reduce((s,t)=>s+t.x,0)+' G</b><span>sur 1 000 G</span></div><div><b>'+g.length+'/55</b><span>succès débloqués</span></div>';
+  else h+=['p','o','a','b'].map(k=>'<div><b>'+g.filter(t=>t.g===k).length+'/'+TR.filter(t=>t.g===k).length+'</b><span>'+GR[k][0]+'</span></div>').join('');
+  h+='</div><p class="meta">'+(xb?'Succès Xbox Series X|S':'Trophées PS5')+'. Ceux liés à une mission se cochent tout seuls quand vous la validez. <button id="chplat" style="min-height:36px;margin-left:6px">Changer de plateforme</button></p>';
+  ['Jeu','Histoire','Personnages','Secrets'].forEach(cat=>{const ts=TR.filter(t=>t.cat===cat);
+    h+='<section class="sec"><header><h2>'+(cat==='Jeu'?(xb?'Succès visibles':'Trophées visibles'):cat==='Secrets'?'Secrets':cat==='Histoire'?'Histoire (cachés)':'Personnages (cachés)')+'</h2><span>'+ts.filter(got).length+'/'+ts.length+'</span></header>'+ts.map(t=>{
+      const show=!t.h||S.rev[t.id]||got(t),ok=got(t);
+      const badge=xb?'<span class="gx">'+t.x+' G</span>':'<span class="gr '+GR[t.g][1]+'" title="'+GR[t.g][0]+'">'+ic(CUP)+'</span>';
+      return '<button class="it'+(ok?' got done':'')+'" data-tro="'+t.id+'">'+badge+'<span class="nm">'+(show?esc(t.n)+'<small>'+esc(t.d)+'</small>':(xb?'Succès caché':'Trophée caché')+'<small>Touchez pour le révéler (spoiler)</small>')+'</span><span class="st">'+(ok?'Obtenu ✓':'À obtenir')+'</span></button>'}).join('')+'</section>'});
+  return h;
+}
+const LNOTE={med:'Débloquées après « Retour sur terre » (chapitre 1) ou « Pause café » (chapitre 2). Jason et Lucia doivent chacun méditer.',gang:'Une icône jaune apparaît quand vous entrez dans la zone. L\'opération ne compte que si vous prenez tous les objets de valeur, coffre compris.',vault:'Disponibles en fin de chapitre 4, après « Démantèlement de la VCIA », avec la mission « C\'est là qu\'est l\'argent ».',randy:'Liste ouverte au chapitre 3, après le vol de la Zorrusso.'};
+const rItems=r=>MI.filter(m=>m.r===r&&LON[m.l]);
+const MN=m=>FRM[m.n]||m.n;
+const pinList=cs=>{const ps=(S.pins||[]).filter(q=>cs.includes(q.c)&&!(HIDE&&q.f));return '<p class="lh"><i style="background:'+PCM[cs[0]][2]+'"></i>Vos repères <span>'+ps.filter(q=>q.f).length+'/'+ps.length+' trouvés</span></p>'+(ps.length?ps.map(q=>'<div class="mrow'+(q.f?' ok':'')+'"><div><b>'+esc(PCM[q.c][1])+(q.n?' : '+esc(q.n):'')+'</b><small>'+(q.b==='img'?'Sur votre capture':'Sur le plan de l\'app')+'</small></div><div class="mck"><button data-pgo="'+q.id+'"'+(q.b!==BASE?' disabled':'')+'>Voir</button><button data-pin="'+q.id+'">Modifier</button></div></div>').join(''):'<p class="meta">Aucun repère pour l\'instant. Touchez 📍 sur la carte, puis l\'endroit exact.</p>')};
+const ctrRow=c=>'<div class="cnt"><span class="nm" style="font-weight:600">'+esc(c.n)+'</span><div class="ctr"><button data-c="-1" data-id="'+c.id+'" aria-label="Moins">−</button><output>'+cv(c)+' / '+maxOf(c)+'</output><button data-c="1" data-id="'+c.id+'" aria-label="Plus">+</button></div><div class="bar"><b style="width:'+Math.min(100,cv(c)/maxOf(c)*100)+'%"></b></div></div>';
+const colSum=o=>o.cnt.reduce((a,i)=>{const c=CNT.find(x=>x.id===i);return [a[0]+cv(c),a[1]+maxOf(c)]},[0,0]);
+function setFoc(v){FOC=v;Object.keys(LON).forEach(k=>LON[k]=(!v||v===k)?1:0)}
+/* Carte interactive : zoom, déplacement et repères personnels */
+const PC=[['meteor','Météorite','#7dffb0','M'],['card','Carte à collectionner','#ff6b6b','C'],['jump','Saut','#ff9b3d','S'],['bridge','Passage sous un pont','#ffb86b','P'],['knife','Lame de couteau','#ffd18a','L'],['base','Saut BASE','#ff7a3d','B'],['under','Découverte sous-marine','#3dd6c6','D'],['wainK','Lieu WAiNK','#9ad0ff','W'],['med','Méditation','#b98cff','M'],['gang','Opération de gang','#ff3ea5','G'],['vault','Chambre forte','#ffc53d','F'],['randy','Voiture de Randy','#29e0ff','R'],['autre','Autre','#f6ecff','?']];
+const PCM=Object.fromEntries(PC.map(c=>[c[0],c]));
+const FOCPC={meteor:['meteor'],stunt:['jump','bridge','knife','base'],cards:['card'],wainK:['wainK'],under:['under'],sport:['autre'],med:['med'],gang:['gang'],vault:['vault'],randy:['randy']};
+const PCC={meteor:'c20',jump:'c16',bridge:'c17',knife:'c18',base:'c19',under:'c12',wainK:'c22'};
+const bH=()=>BASE==='img'&&BGURL?Math.round(1000*BGR):1010;
+const cOk=q=>{const c=CNF[q.k]||{ok:0,bad:0};return c};
+const cHidden=q=>{const c=cOk(q);return c.bad>=3&&c.bad>c.ok};
+const visCP=()=>BASE!=='plan'||!SHOWC?[]:CP.filter(q=>!cHidden(q)&&(!FOC||(FOCPC[FOC]||[]).includes(q.c))&&!(HIDE&&S.cf[q.k]));
+const visPins=()=>(S.pins||[]).filter(q=>q.b===BASE&&(!FOC||(FOCPC[FOC]||[]).includes(q.c))&&!(HIDE&&q.f));
+function setVB(){const sv=$('#mapsvg');if(sv&&VB)sv.setAttribute('viewBox',VB.x+' '+VB.y+' '+VB.w+' '+VB.h)}
+function clampVB(){const H=VB.H;VB.w=Math.min(1000,Math.max(45,VB.w));VB.h=VB.w*H/1000;VB.x=Math.min(1000-VB.w*.3,Math.max(-VB.w*.7,VB.x));VB.y=Math.min(H-VB.h*.3,Math.max(-VB.h*.7,VB.y))}
+function zoomAt(mx,my,f){const nw=Math.min(1000,Math.max(45,VB.w*f)),r=nw/VB.w;VB.x=mx-(mx-VB.x)*r;VB.y=my-(my-VB.y)*r;VB.w=nw;clampVB();drawMap()}
+const toMap=(sv,cx,cy)=>new DOMPoint(cx,cy).matrixTransform(sv.getScreenCTM().inverse());
+function pzBind(sv){if(sv.dataset.pz)return;sv.dataset.pz=1;const P=new Map();let mv=0,last=null,pd=0;
+  sv.addEventListener('pointerdown',e=>{P.set(e.pointerId,[e.clientX,e.clientY]);if(P.size===1)mv=0;if(P.size===2){const a=[...P.values()];pd=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1])}last=toMap(sv,e.clientX,e.clientY)});
+  sv.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;const o=P.get(e.pointerId);mv+=Math.hypot(e.clientX-o[0],e.clientY-o[1]);P.set(e.pointerId,[e.clientX,e.clientY]);
+    if(mv>=6&&!sv.hasPointerCapture(e.pointerId))try{sv.setPointerCapture(e.pointerId)}catch(x){}
+    if(P.size===1){if(mv<6)return;const q=toMap(sv,e.clientX,e.clientY);VB.x-=q.x-last.x;VB.y-=q.y-last.y;clampVB();setVB();last=toMap(sv,e.clientX,e.clientY)}
+    else if(P.size===2){const a=[...P.values()],d=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);if(pd&&d){const m=toMap(sv,(a[0][0]+a[1][0])/2,(a[0][1]+a[1][1])/2);zoomAt(m.x,m.y,pd/d)}pd=d;mv=99}});
+  const up=e=>{if(!P.has(e.pointerId))return;P.delete(e.pointerId);if(P.size)return;
+    if(mv>=6){DRAGGED=true;setTimeout(()=>DRAGGED=false,0);return}
+    if(ADD&&e.type==='pointerup'&&!e.target.closest('[data-pin],[data-cpin]')){const q=toMap(sv,e.clientX,e.clientY),H=VB.H;if(q.x>=0&&q.y>=0&&q.x<=1000&&q.y<=H){DRAGGED=true;setTimeout(()=>DRAGGED=false,0);pinSheet(null,{x:q.x/1000,y:q.y/H})}}};
+  sv.addEventListener('pointerup',up);sv.addEventListener('pointercancel',up);
+  sv.addEventListener('wheel',e=>{e.preventDefault();const q=toMap(sv,e.clientX,e.clientY);zoomAt(q.x,q.y,e.deltaY>0?1.25:0.8)},{passive:false});
+  sv.addEventListener('keydown',e=>{const st=VB.w*.12,K={ArrowLeft:[-st,0],ArrowRight:[st,0],ArrowUp:[0,-st],ArrowDown:[0,st]}[e.key];if(K&&e.target===sv){e.preventDefault();VB.x+=K[0];VB.y+=K[1];clampVB();setVB()}else if((e.key==='+'||e.key==='-')&&e.target===sv){zoomAt(VB.x+VB.w/2,VB.y+VB.h/2,e.key==='+'?.8:1.25)}})}
+function pinSheet(id,at){const old=id?S.pins.find(q=>q.id===id):null;if(id&&!old)return;
+  let cat=old?old.c:((FOCPC[FOC]||[])[0]||'meteor'),f=old?!!old.f:false,sh=old?!!old.sh:(at?BASE==='plan':false),onPlan=old?old.b==='plan':BASE==='plan';
+  const draw=()=>{$('#sh').innerHTML='<p class="k">'+(old?'Votre repère':'Nouveau repère')+'</p><h2>'+esc(PCM[cat][1])+'</h2><label>Catégorie</label><div class="tg" role="radiogroup" aria-label="Catégorie">'+PC.map(c=>'<button role="radio" aria-checked="'+(c[0]===cat)+'" aria-pressed="'+(c[0]===cat)+'" data-pc="'+c[0]+'"><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:'+c[2]+';margin-right:6px"></i>'+esc(c[1])+'</button>').join('')+'</div><label for="pn">Nom ou indice (facultatif)</label><input id="pn" maxlength="80" value="'+esc(old?old.n||'':$('#pn')?$('#pn').value:'')+'" placeholder="Ex. : sous le pont, côté nord"><div class="acts" style="justify-content:flex-start"><button id="pf" aria-pressed="'+f+'">'+(f?'Trouvé ✓':'Pas encore trouvé')+'</button>'+(onPlan?'<button id="psh" aria-pressed="'+sh+'">'+(sh?'Partagé avec les joueurs ✓':'Partager avec les joueurs')+'</button>':'')+'</div>'+(onPlan?'<p class="src">'+(sh?'Les autres joueurs voient ce repère et son nom (sans votre identité). Ils peuvent le confirmer ou le signaler.':'Ce repère reste privé.')+'</p>':'<p class="src">Les repères posés sur votre capture ne peuvent pas être partagés : la capture n\'est pas la même chez les autres.</p>')+(PCC[cat]?'<p class="src">Cocher « Trouvé » ajoute 1 au compteur '+esc(CNT.find(c=>c.id===PCC[cat]).n)+'.</p>':'')+'<div class="acts">'+(old?'<button id="pdel">Supprimer</button>':'')+'<button id="sh-x">Annuler</button><button class="pri" id="sh-ok">Enregistrer</button></div>';
+    $('#sh').querySelectorAll('[data-pc]').forEach(b=>b.onclick=()=>{const v=$('#pn').value;cat=b.dataset.pc;draw();$('#pn').value=v});
+    $('#pf').onclick=()=>{const v=$('#pn').value;f=!f;draw();$('#pn').value=v};
+    if($('#psh'))$('#psh').onclick=()=>{const v=$('#pn').value;sh=!sh;draw();$('#pn').value=v};
+    $('#sh-x').onclick=()=>$('#dlg').close();
+    if(old)$('#pdel').onclick=()=>{snap();if(old.f&&PCC[old.c])bump(PCC[old.c],-1);S.pins=S.pins.filter(q=>q!==old);$('#dlg').close();render();toast('Repère supprimé')};
+    $('#sh-ok').onclick=()=>{snap();const n=$('#pn').value.trim().slice(0,80);
+      if(old){if(old.f&&PCC[old.c])bump(PCC[old.c],-1);Object.assign(old,{c:cat,n,f:f?1:0,sh:sh&&onPlan?1:0})}else S.pins.push({id:'p'+Date.now().toString(36),c:cat,n,f:f?1:0,sh:sh&&onPlan?1:0,b:BASE,x:+at.x.toFixed(5),y:+at.y.toFixed(5)});
+      if(f&&PCC[cat])bump(PCC[cat],1);$('#dlg').close();render();toast(old?'Repère enregistré':'Repère ajouté')}};
+  $('#dlg').onclose=null;draw();openDlg();$('#sh-x').focus()}
+function cpinSheet(k){const q=CP.find(x=>x.k===k);if(!q)return;
+  const draw=()=>{const c=cOk(q),f=!!S.cf[k],v=S.vote[k]||0;
+    $('#sh').innerHTML='<p class="k">Repère partagé par un joueur</p><h2>'+esc(PCM[q.c][1])+'</h2>'+(q.n?'<p>'+esc(q.n)+'</p>':'')+'<p class="src">'+(c.ok?'Confirmé par '+c.ok+' joueur'+(c.ok>1?'s':''):'Pas encore confirmé')+(c.bad?' · signalé '+c.bad+' fois':'')+'. Un repère confirmé 2 fois passe en vert ; signalé 3 fois (et plus souvent que confirmé), il disparaît.</p>'+
+    '<div class="acts" style="justify-content:flex-start"><button id="cf" aria-pressed="'+f+'">'+(f?'Trouvé ✓':'Je l\'ai trouvé')+'</button><button id="cok" aria-pressed="'+(v===1)+'">'+(v===1?'Confirmé ✓':'Il est bien là')+'</button><button id="cbad" aria-pressed="'+(v===-1)+'">'+(v===-1?'Signalé':'Faux repère')+'</button></div>'+(PCC[q.c]?'<p class="src">« Je l\'ai trouvé » ajoute 1 au compteur '+esc(CNT.find(x=>x.id===PCC[q.c]).n)+' et confirme le repère.</p>':'')+'<div class="acts"><button class="pri" id="sh-x">Fermer</button></div>';
+    $('#sh-x').onclick=()=>{$('#dlg').close();render()};
+    $('#cf').onclick=()=>{snap();if(S.cf[k]){delete S.cf[k];if(PCC[q.c])bump(PCC[q.c],-1)}else{S.cf[k]=1;S.vote[k]=1;if(PCC[q.c])bump(PCC[q.c],1)}save();draw()};
+    $('#cok').onclick=()=>{if(S.vote[k]===1)delete S.vote[k];else S.vote[k]=1;save();draw()};
+    $('#cbad').onclick=()=>{if(S.vote[k]===-1)delete S.vote[k];else{S.vote[k]=-1;toast('Merci, repère signalé')}save();draw()}};
+  $('#dlg').onclose=null;draw();openDlg();$('#sh-x').focus()}
+function bump(cid,d){const c=CNT.find(x=>x.id===cid);S.cnt[cid]=Math.max(0,Math.min(maxOf(c),(S.cnt[cid]||0)+d))}
+function pinFoc(id){const q=S.pins.find(x=>x.id===id);if(!q)return;if(q.b!==BASE)return;const H=bH();VB={x:q.x*1000-150,y:q.y*H-150*H/1000,w:300,h:300*H/1000,H};clampVB();drawMap();const b=$('#mapbox');if(b&&innerWidth<900)b.scrollIntoView({block:'center',behavior:'smooth'})}
+/* Capture de carte importée : gardée seulement sur cet appareil */
+const IDB=()=>new Promise((ok,ko)=>{try{const r=indexedDB.open('suivi-gta6',1);r.onupgradeneeded=()=>r.result.createObjectStore('img');r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)}catch(e){ko(e)}});
+async function idbSet(v){try{const d=await IDB();await new Promise((ok,ko)=>{const t=d.transaction('img','readwrite');v?t.objectStore('img').put(v,'bg'):t.objectStore('img').delete('bg');t.oncomplete=ok;t.onerror=()=>ko(t.error)});return true}catch(e){return false}}
+async function idbGet(){try{const d=await IDB();return await new Promise(ok=>{const r=d.transaction('img').objectStore('img').get('bg');r.onsuccess=()=>ok(r.result||null);r.onerror=()=>ok(null)})}catch(e){return null}}
+function useBlob(b,keep){return new Promise(ok=>{const u=URL.createObjectURL(b),im=new Image();im.onload=()=>{if(BGURL)URL.revokeObjectURL(BGURL);BGURL=u;BGR=im.naturalHeight/im.naturalWidth;BASE='img';VB=null;try{localStorage.setItem('suivi-gta6-base','img')}catch(e){}ok(true)};im.onerror=()=>{URL.revokeObjectURL(u);ok(false)};im.src=u})}
+idbGet().then(b=>{if(b)useBlob(b).then(()=>{let pref='img';try{pref=localStorage.getItem('suivi-gta6-base')||'img'}catch(e){}BASE=pref;if(tab==='carte')render()})});
+function drawMap(){
+  const box=$('#mapbox');if(!box)return;const W=box.clientWidth||360,H=bH(),pk=Math.max(VB&&VB.H===H?VB.w:1000,1)/W,k=pk;if(!VB||VB.H!==H)VB={x:0,y:0,w:1000,h:H,H};
+  const lab=15*k,br=15*k,bf=13*k,gap=br*2.25;
+  let g='';
+  const isl=[[655,912,46,16],[600,934,40,14],[548,950,44,15],[492,964,40,13],[436,972,38,13],[382,977,32,11]];
+  REG.forEach(r=>{const on=SEL===r.id,fill=on?'rgba(255,62,165,.2)':'transparent',st=on?'#ff3ea5':'rgba(255,255,255,.55)',sw=(on?3.5:1.6)*k,da=on?'':' stroke-dasharray="'+(6*k)+' '+(4*k)+'"';
+    const shape=r.p?'<polygon points="'+r.p+'" fill="'+fill+'" stroke="'+st+'" stroke-width="'+sw+'"'+da+' stroke-linejoin="round" clip-path="url(#lc)" pointer-events="all"/>':isl.map(e=>'<ellipse cx="'+e[0]+'" cy="'+e[1]+'" rx="'+e[2]+'" ry="'+e[3]+'" fill="'+fill+'" stroke="'+(on?st:'none')+'" stroke-width="'+sw+'" pointer-events="all"/>').join('')+'<rect x="290" y="890" width="440" height="110" fill="transparent" pointer-events="all"/>';
+    g+='<g class="reg" data-reg="'+r.id+'" tabindex="0" role="button" aria-label="'+esc(r.n)+'">'+shape+'</g>'});
+  if(VB.w<700)BLAB.forEach(l=>{g+='<text x="'+l[1]+'" y="'+l[2]+'" text-anchor="middle" font-family="Inter,sans-serif" font-weight="700" letter-spacing="'+(1*k)+'" font-size="'+(l[3]?9.5:12)*k+'" fill="'+(l[3]?'#fff':'#e8f6fb')+'" fill-opacity="'+(l[3]?.95:.8)+'" paint-order="stroke" stroke="#2c3b2c" stroke-opacity="'+(l[3]?.85:.35)+'" stroke-width="'+(2.6*k)+'" font-style="'+(l[3]?'normal':'italic')+'" pointer-events="none">'+esc(l[0].toUpperCase())+'</text>'});
+  REG.forEach(r=>{const [x,y]=r.c,its=rItems(r.id);
+    g+='<text x="'+x+'" y="'+(y-gap*0.95)+'" text-anchor="middle" font-family="Inter,sans-serif" font-weight="800" letter-spacing="'+(1.5*k)+'" font-size="'+lab+'" fill="#fff" paint-order="stroke" stroke="#1e2a1e" stroke-width="'+(3.5*k)+'" pointer-events="none">'+esc(r.n.replace('Comté de ','').toUpperCase())+'</text>';
+    const ls=Object.keys(ML).filter(l=>its.some(m=>m.l===l));
+    ls.forEach((l,i)=>{const cols=Math.min(2,ls.length),row=Math.floor(i/2),col=i%2,n=Math.min(2,ls.length-row*2);
+      const bx=x+(n===1?0:(col-.5)*gap),by=y-gap*0.2+row*gap;const its2=its.filter(m=>m.l===l),left=its2.reduce((s,m)=>s+mTot(m)-mDone(m),0);
+      g+='<g data-reg="'+r.id+'" class="reg"><circle cx="'+bx+'" cy="'+by+'" r="'+br+'" fill="'+ML[l].c+'" stroke="#0b0518" stroke-width="'+(3*k)+'" opacity="'+(left?1:.45)+'"/><text x="'+bx+'" y="'+(by+bf*0.36)+'" text-anchor="middle" font-family="Inter,sans-serif" font-weight="700" font-size="'+bf+'" fill="#14091f" pointer-events="none">'+(left||'✓')+'</text></g>'})});
+  const bgk=BASE==='img'&&BGURL?BGURL:'plan';
+  if(bgk!=='plan')g='';
+  const pins=visPins(),cps=visCP();
+  cps.forEach(q=>{const c=PCM[q.c],x=q.x*1000,y=q.y*H,r=8.5*pk,ok=cOk(q).ok>=2,f=S.cf[q.k];
+    g+='<g class="pin" data-cpin="'+q.k+'" tabindex="0" role="button" aria-label="'+esc('Repère d\'un joueur : '+c[1]+(q.n?' : '+q.n:'')+(ok?', confirmé':'')+(f?', trouvé':''))+'" opacity="'+(f?.5:.95)+'"><path d="M'+x+' '+y+'l'+(-r*.75)+' '+(-r*1.5)+'a'+r+' '+r+' 0 1 1 '+(r*1.5)+' 0z" fill="'+c[2]+'" stroke="'+(ok?'#1f8f4e':'#fff')+'" stroke-width="'+((ok?3:2)*pk)+'"/><text x="'+x+'" y="'+(y-r*1.85)+'" text-anchor="middle" font-family="Inter,sans-serif" font-weight="800" font-size="'+(9*pk)+'" fill="#14091f" pointer-events="none">'+(f?'✓':c[3])+'</text></g>'});
+  pins.forEach(q=>{const c=PCM[q.c]||PCM.autre,x=q.x*1000,y=q.y*H,r=11*pk;
+    g+='<g class="pin" data-pin="'+q.id+'" tabindex="0" role="button" aria-label="'+esc(c[1]+(q.n?' : '+q.n:'')+(q.f?', trouvé':''))+'" opacity="'+(q.f?.55:1)+'"><path d="M'+x+' '+y+'l'+(-r*.75)+' '+(-r*1.5)+'a'+r+' '+r+' 0 1 1 '+(r*1.5)+' 0z" fill="'+c[2]+'" stroke="#0b0518" stroke-width="'+(2*pk)+'"/><text x="'+x+'" y="'+(y-r*1.85)+'" text-anchor="middle" font-family="Inter,sans-serif" font-weight="800" font-size="'+(11*pk)+'" fill="#14091f" pointer-events="none">'+(q.f?'✓':c[3])+'</text></g>'});
+  if(COL.some(o=>o.id===FOC)&&!pins.length&&!cps.length&&BASE==='plan'){const o=COL.find(x=>x.id===FOC);g+='<rect width="1000" height="1010" fill="#0b0518" opacity=".55" pointer-events="none"/><text x="500" y="470" text-anchor="middle" font-family="Kanit,sans-serif" font-style="italic" font-weight="800" font-size="'+(22*k)+'" fill="'+o.c+'" pointer-events="none">'+esc(o.n)+'</text><text x="500" y="'+(470+26*k)+'" text-anchor="middle" font-family="Inter,sans-serif" font-size="'+(14*k)+'" fill="#f6ecff" pointer-events="none">Positions non publiées</text><text x="500" y="'+(470+46*k)+'" text-anchor="middle" font-family="Inter,sans-serif" font-size="'+(14*k)+'" fill="#f6ecff" pointer-events="none">Posez vos repères avec 📍</text>'}
+  const sv=$('#mapsvg');if(sv.dataset.bg!==bgk){sv.dataset.bg=bgk;sv.innerHTML='<g id="bmg">'+(bgk==='plan'?BASEMAP:'<rect x="-5000" y="-5000" width="11000" height="11000" fill="#0b0518"/><image href="'+BGURL+'" width="1000" height="'+H+'"/>')+'</g><g id="ovl"></g>'}$('#ovl').innerHTML=g;setVB();pzBind(sv);
+  box.classList.toggle('add',ADD);
+}
+function vCarte(){
+  const tot=MI.reduce((s,m)=>s+mTot(m),0),dn=MI.reduce((s,m)=>s+mDone(m),0),r=REG.find(x=>x.id===SEL),unk=SEL==='?';
+  let h='<p class="intro">Carte interactive : zoomez (molette, pincement ou +/−), faites glisser pour vous déplacer, et posez vos repères avec 📍 (météorites, sauts, ponts…). Le fond est un plan dessiné pour l\'app ; vous pouvez le remplacer par votre propre capture de la carte du jeu. Filtrez une seule catégorie, ou touchez une zone pour voir ce qu\'il reste à trouver. '+dn+' sur '+tot+' trouvés.</p>';
+  const fch=(v,n,c,d)=>'<button data-foc="'+v+'" aria-pressed="'+(FOC===v)+'">'+(c?'<i style="background:'+c+'"></i>':'')+esc(n)+(d?' <span>'+d+'</span>':'')+'</button>';
+  h+='<p class="lh" style="margin-top:4px">Filtrer : une seule catégorie à la fois</p><div class="chiprow" role="group" aria-label="Filtrer la carte">'+fch('','Tout')+Object.keys(ML).map(l=>fch(l,ML[l].n,ML[l].c,lSum(l,mDone)+'/'+lSum(l,mTot))).join('')+COL.map(o=>{const t=colSum(o);return fch(o.id,o.n,o.c,t[0]+'/'+t[1])}).join('')+'<button id="hidefound" aria-pressed="'+HIDE+'">Masquer les trouvés</button></div>';
+  h+='<div class="mapwrap"><div class="mapcol"><div class="mapbox'+(FULL?' full':'')+'" id="mapbox" style="aspect-ratio:1000/'+bH()+'"><svg id="mapsvg" viewBox="0 0 1000 1010" preserveAspectRatio="xMidYMid meet" tabindex="0" role="application" aria-label="'+(BASE==='img'?'Votre carte importée':'Plan schématique de Leonida')+'. Flèches pour déplacer, plus et moins pour zoomer."></svg><div class="mctl"><button id="z-in" aria-label="Zoomer">+</button><button id="z-out" aria-label="Dézoomer">−</button><button id="z-fit" aria-label="Recentrer" style="font-size:16px">⤢</button><button id="z-full" aria-label="Plein écran" aria-pressed="'+FULL+'" style="font-size:16px">⛶</button><button id="addpin" aria-label="Ajouter un repère" aria-pressed="'+ADD+'" style="font-size:16px">📍</button></div>'+(ADD?'<div class="mhint">Touchez la carte à l\'endroit du repère. Glissez pour vous déplacer.</div>':'')+'</div>';
+  const np=(S.pins||[]).filter(q=>q.b===BASE).length;
+  h+='<a class="btn" href="https://gta6map.io" target="_blank" rel="noopener" style="display:flex;justify-content:center;align-items:center;min-height:48px;margin-top:12px;border-radius:14px;background:var(--pink);color:#fff;font-weight:700;text-decoration:none">Ouvrir la vraie carte complète (gta6map.io) ↗</a><p class="meta" style="margin-top:6px">Site de fans externe, avec ses propres publicités. Repérez-y l\'emplacement, puis cochez-le ici.</p>';
+  h+='<div class="basebar"><span class="meta" style="margin:0">Fond :</span><button data-base="plan" aria-pressed="'+(BASE==='plan')+'">Plan de l\'app</button>'+(BGURL?'<button data-base="img" aria-pressed="'+(BASE==='img')+'">Ma capture</button>':'')+'<label class="btn">'+(BGURL?'Changer de capture':'Importer ma capture de la carte')+'<input type="file" id="bgfile" accept="image/*"></label>'+(BGURL?'<button id="bgdel">Retirer la capture</button>':'')+'</div><div class="basebar"><button id="showc" aria-pressed="'+SHOWC+'"'+(BASE!=='plan'?' disabled':'')+'>Repères des joueurs <span class="meta" style="margin:0">'+CP.filter(q=>!cHidden(q)).length+'</span></button><span class="meta" style="margin:0">'+(R.on?'Contour blanc : repère d\'un joueur. Contour vert : confirmé.':'Partage entre joueurs pas encore disponible sur cette version : vos repères restent sur votre appareil.')+'</span></div><p class="meta">'+np+' repère'+(np>1?'s':'')+' sur ce fond. Votre capture reste sur cet appareil : elle n\'est jamais envoyée ni partagée. Vos repères, eux, sont sauvegardés avec votre progression.</p>';
+  h+='<div class="chiprow" role="group" aria-label="Zones">'+REG.map(z=>{const left=rItems(z.id).reduce((s,m)=>s+mTot(m)-mDone(m),0);return '<button data-reg="'+z.id+'" aria-pressed="'+(SEL===z.id)+'">'+esc(z.n.replace('Comté de ',''))+' <span>'+left+'</span></button>'}).join('')+(LON.gang?'<button data-reg="?" aria-pressed="'+unk+'">Lieu à confirmer <span>'+rItems('?').reduce((s,m)=>s+mTot(m)-mDone(m),0)+'</span></button>':'')+'</div></div>';
+  const fo=COL.find(o=>o.id===FOC);
+  if(fo){h+='<div><section class="sec" style="margin-top:0"><header><h2>'+esc(fo.n)+'</h2><span>'+colSum(fo).join(' / ')+'</span></header><p class="meta">'+esc(fo.hint)+'</p>'+fo.cnt.map(i=>{const c=CNT.find(x=>x.id===i);return ctrRow(c)+(c.note?'<p class="meta" style="margin:-4px 0 10px">'+esc(c.note)+'</p>':'')}).join('')+pinList(FOCPC[fo.id])+(fo.links?'<p class="meta">Pour les positions exactes, ces cartes de fans (sites externes) :<br>'+fo.links.map(x=>'<a href="'+x[1]+'" target="_blank" rel="noopener" style="color:var(--cyan)">'+esc(x[0])+'</a>').join(' · ')+'</p>':'')+'</section></div></div>';return h}
+  h+='<div><section class="sec" style="margin-top:0"><header><h2>'+(unk?'Lieu à confirmer':esc(r.n))+'</h2><span>'+(unk?'Pas encore publié par les guides':esc(r.s))+'</span></header>';
+  let any=false;
+  Object.keys(ML).filter(l=>LON[l]).forEach(l=>{let its=rItems(SEL).filter(m=>m.l===l);if(!its.length)return;
+    const d=its.reduce((s,m)=>s+mDone(m),0),t=its.reduce((s,m)=>s+mTot(m),0);if(HIDE)its=its.filter(m=>mDone(m)<mTot(m));
+    h+='<p class="lh"><i style="background:'+ML[l].c+'"></i>'+ML[l].n+' <span>'+d+'/'+t+' ici</span></p><p class="meta">'+LNOTE[l]+'</p>';
+    if(!its.length){h+='<p class="meta">Tout est trouvé dans cette zone.</p>';return}
+    any=true;
+    h+=its.map(m=>{const full=mDone(m)>=mTot(m);const bt=m.k===2?['J','L'].map(x=>'<button data-mk="'+m.id+x+'" aria-pressed="'+!!S.map[m.id+x]+'">'+(x==='J'?'Jason':'Lucia')+'</button>').join(''):'<button data-mk="'+m.id+'" aria-pressed="'+!!S.map[m.id]+'">'+(S.map[m.id]?'Trouvé ✓':'Trouvé')+'</button>';
+      return '<div class="mrow'+(full?' ok':'')+'"><div><b>'+esc(MN(m))+'</b>'+(MN(m)!==m.n?' <span class="orig">'+esc(m.n)+'</span>':'')+(m.tag?' <span class="tag'+(/Manquable/.test(m.tag)?' warn':'')+'">'+esc(m.tag)+'</span>':'')+'<small>'+esc(m.p)+'</small></div><div class="mck">'+bt+'</div></div>'}).join('')});
+  if(!any&&!Object.keys(ML).some(l=>LON[l]&&rItems(SEL).some(m=>m.l===l)))h+='<p class="meta" style="margin-top:14px">Rien à trouver ici pour les calques affichés.</p>';
+  const pc=FOC?(FOCPC[FOC]||[]):PC.map(c=>c[0]);if(pc.length&&!COL.some(o=>o.id===FOC))h+=pinList(pc);
+  h+='</section>';
+  const c0=CNT.find(c=>c.id==='c0'),c2=CNT.find(c=>c.id==='c2');
+  h+='<div class="card"><h2>Scans WAiNK</h2><p class="meta">Véhicules et animaux se scannent partout avec l\'appli WAiNK : ils n\'ont pas d\'emplacement fixe. Le 100 % demande 200 véhicules sur 277 et 100 animaux sur 255 ; les animaux sauvages sont surtout au mont Kalaga et dans les Grassrivers.</p>'+[c0,c2].map(ctrRow).join('')+'</div></div></div>';
+  return h;
+}
+function render(){if(tab!=='carte'&&FULL){FULL=false;document.body.style.overflow=''}hero();$('#view').innerHTML={histoire:vHistoire,optionnelles:vOpt,inconnus:vSf,activites:vAct,compteurs:vCnt,carte:vCarte,trophees:vTro}[tab]();if(tab==='carte')drawMap();save()}
+
+function find(id){
+  if(id[0]==='s'){const i=+id.slice(1),m=STORY[i],pn=PNR[m.n];
+    const miss=pn!==undefined?OPT.filter(o=>o.ch===pn&&o.miss&&!S.opt[o.id]).map(o=>T(o.n)).concat(pn===2&&(S.sf.f7||0)<3?[T('Race Against Yago')]:[]):[];
+    return {k:'Chapitre '+(m.ci+1)+' · '+CH[m.ci].t+' · mission '+(i+1)+' sur 91',n:m.n,ctx:CH[m.ci].ctx,note:NOTE[m.n]||'',warn:miss,tr:TR.filter(t=>t.m===m.n),done:i<S.story,can:i===S.story,unv:i===S.story-1,rate:true,
+      tags:(pn!==undefined?['Point de non-retour']:[]),set:v=>{S.story=v?i+1:i}}}
+  if(id[0]==='o'){const o=OPT.find(x=>x.id===id);return {k:'Mission optionnelle · chapitre '+(o.ch+1),n:o.n,ctx:'',note:o.note,done:!!S.opt[id],can:!S.opt[id],unv:!!S.opt[id],rate:true,tags:o.miss?['Manquable']:[],set:v=>{S.opt[id]=v}}}
+  if(id[0]==='f'){const [fid,k]=id.split('-'),f=SF.find(x=>x.id===fid),d=S.sf[fid]||0,kk=+k;return {k:'Inconnus et détraqués · '+f.who+' · '+(kk+1)+'/'+f.m.length,n:f.m[kk],ctx:'Apparaît au chapitre '+(f.ch+1)+'.',note:f.note,done:kk<d,can:kk===d,unv:kk===d-1,rate:true,tr:kk===f.m.length-1?TR.filter(t=>t.f===f.who):[],tags:(f.only?[f.only]:[]).concat(f.m[kk]==='Race Against Yago'?['Manquable']:[]),set:v=>{S.sf[fid]=v?kk+1:kk}}}
+  const a=ACT.find(x=>x.id===id);return {k:'Activité · '+a.w,n:a.n,ctx:'',note:a.note,done:!!S.act[id],can:!S.act[id],unv:!!S.act[id],tags:[],set:v=>{S.act[id]=v}};
+}
+function commLine(id){const c=COMM[id];if(!c||!c.n)return '';const top=Object.keys(c.t).sort((a,b)=>c.t[b]-c.t[a]).slice(0,2);
+  return '<div class="comm">Avis des joueurs : <b>★ '+fmt(Math.round(c.sum/c.n*10)/10)+'</b> sur '+c.n+' avis'+(top.length?' · souvent « '+top.join(' », « ')+' »':'')+'</div>'}
+function openDlg(){if(!$('#dlg').open)$('#dlg').showModal()}
+function sheet(id){
+  const x=find(id),r=S.rate[id];
+  $('#sh').innerHTML='<p class="k">'+esc(x.k)+'</p><h2>'+esc(T(x.n))+'</h2>'+(T(x.n)!==x.n?'<p class="k">Titre original : '+esc(x.n)+'</p>':'')+x.tags.map(t=>'<span class="tag'+(t==='Manquable'||t==='Point de non-retour'?' warn':'')+'">'+esc(t)+'</span>').join('')+
+  (x.note?'<p>'+esc(x.note)+'</p>':'')+(x.ctx?'<p'+(x.note?' class="src"':'')+'>'+esc(x.ctx)+(x.note?'':' Les guides consultés ne détaillent pas encore cette mission : notez ce qui vous sert ci-dessous.')+'</p>':'')+
+  (x.warn&&x.warn.length&&!x.done?'<p><span class="tag warn">Avant de valider</span> encore manquables : '+x.warn.map(esc).join(', ')+'.</p>':'')+
+  (x.tr&&x.tr.length?'<p class="src">'+(x.done?'A débloqué':'Débloque')+' : '+x.tr.map(t=>esc(t.n)).join(', ')+'.</p>':'')+
+  (x.done&&x.rate?(r?'<p>Votre avis : <span style="color:var(--gold)">'+stars(r.s)+'</span>'+(r.t&&r.t.length?' · '+r.t.map(esc).join(', '):'')+(r.c?'<br><span class="src">« '+esc(r.c)+' »</span>':'')+'</p>':'')+commLine(id):'')+
+  '<label for="note">Mes notes</label><textarea id="note" rows="2" placeholder="Astuce, choix fait, objet à récupérer…">'+esc(S.notes[id]||'')+'</textarea>'+
+  '<div class="acts"><button id="sh-x">Fermer</button>'+(x.unv?'<button id="sh-u">Annuler la validation</button>':'')+(x.done&&x.rate?'<button id="sh-r">'+(r?'Modifier mon avis':'Noter la mission')+'</button>':'')+(x.can?'<button class="pri" id="sh-v">Valider</button>':'')+'</div>';
+  const keep=()=>{const el=$('#note');if(!el)return;const v=el.value.trim();if(v)S.notes[id]=v;else delete S.notes[id];save()};
+  $('#dlg').onclose=keep;
+  $('#sh-x').onclick=()=>$('#dlg').close();
+  if(x.can)$('#sh-v').onclick=()=>{keep();snap();const before=TR.filter(got).map(t=>t.id);x.set(true);const fresh=TR.filter(t=>got(t)&&!before.includes(t.id));render();
+    if(fresh.length)toast((plat()==='xb'?'Succès débloqué : ':'Trophée débloqué : ')+fresh.map(t=>t.n).join(', '));else toast(T(x.n)+' validée'+(id[0]==='s'&&S.story<91?' : mission suivante dévoilée':''));
+    if(x.rate)rateSheet(id,true);else $('#dlg').close()};
+  if(x.unv)$('#sh-u').onclick=()=>{keep();snap();x.set(false);$('#dlg').close();render();toast('Validation annulée')};
+  if(x.done&&x.rate)$('#sh-r').onclick=()=>{keep();rateSheet(id,false)};
+  openDlg();$('#sh-x').focus();
+}
+function rateSheet(id,fresh){
+  const x=find(id),r=S.rate[id]||{s:0,t:[],c:''};let s=r.s,tg=[...(r.t||[])],c=r.c||'';
+  $('#dlg').onclose=null;
+  const draw=()=>{
+    $('#sh').innerHTML='<p class="k">'+(fresh?'Mission validée':'Votre avis')+'</p><h2>'+esc(T(x.n))+'</h2><p>Comment avez-vous trouvé cette mission ?</p>'+
+    '<div class="starsel" role="radiogroup" aria-label="Note sur 5">'+[1,2,3,4,5].map(k=>'<button role="radio" aria-checked="'+(k===s)+'" aria-label="'+k+' sur 5" class="'+(k<=s?'on':'')+'" data-s="'+k+'">★</button>').join('')+'</div>'+
+    '<label>Ce qui la décrit le mieux</label><div class="tg">'+TAGS.map(t=>'<button aria-pressed="'+tg.includes(t)+'" data-t="'+t+'">'+t+'</button>').join('')+'</div>'+
+    '<label for="rc">Un mot (privé)</label><textarea id="rc" rows="2" maxlength="280" placeholder="Ce qui vous a marqué…">'+esc(c)+'</textarea>'+commLine(id)+
+    '<div class="acts"><button id="rt-x">'+(fresh?'Plus tard':'Annuler')+'</button>'+(S.rate[id]?'<button id="rt-d">Retirer mon avis</button>':'')+'<button class="pri" id="rt-ok"'+(s?'':' disabled style="opacity:.5"')+'>Enregistrer</button></div>';
+    document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{c=$('#rc').value;s=+b.dataset.s;draw();$('[data-s="'+s+'"]').focus()});
+    document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{c=$('#rc').value;const t=b.dataset.t;tg=tg.includes(t)?tg.filter(z=>z!==t):tg.concat(t);draw();$('[data-t="'+t+'"]').focus()});
+    $('#rt-x').onclick=()=>$('#dlg').close();
+    if(S.rate[id])$('#rt-d').onclick=()=>{snap();delete S.rate[id];$('#dlg').close();render();toast('Avis retiré')};
+    $('#rt-ok').onclick=()=>{if(!s)return;snap();S.rate[id]={s,t:tg,c:$('#rc').value.trim().slice(0,280),at:Date.now()};$('#dlg').close();render();toast('Merci, avis enregistré')};
+  };
+  draw();openDlg();
+}
+function troSheet(id){
+  const t=TR.find(x=>x.id===id),xb=plat()==='xb';
+  $('#dlg').onclose=null;
+  if(t.h&&!S.rev[id]&&!got(t)){
+    $('#sh').innerHTML='<p class="k">'+(xb?'Succès caché':'Trophée caché')+' · '+t.cat+'</p><h2>Spoiler</h2><p>Ce '+(xb?'succès':'trophée')+' est caché dans le jeu'+(t.cat==='Histoire'?' : son nom dévoile une partie de l\'histoire.':'.')+' Le révéler ?</p><div class="acts"><button id="sh-x">Non</button><button class="pri" id="sh-y">Révéler</button></div>';
+    $('#sh-x').onclick=()=>$('#dlg').close();$('#sh-y').onclick=()=>{S.rev[id]=1;render();troSheet(id)};
+    openDlg();return;
+  }
+  const a=auto(t),ok=got(t);
+  $('#sh').innerHTML='<p class="k">'+(xb?t.x+' G':GR[t.g][0])+' · '+(t.h?(xb?'succès caché':'trophée caché'):(xb?'succès':'trophée'))+'</p><h2>'+esc(t.n)+'</h2>'+(t.miss?'<span class="tag warn">Manquable</span>':'')+'<p>'+esc(t.d)+'</p>'+(t.tip?'<p class="src">'+esc(t.tip)+'</p>':'')+
+   (t.m||t.f?'<p class="src">'+(a?'Obtenu automatiquement grâce à vos missions validées.':'Se cochera tout seul quand vous validerez la mission liée.')+'</p>':'')+
+   '<div class="acts"><button id="sh-x">Fermer</button>'+(a?'':'<button class="pri" id="sh-t">'+(ok?'Retirer':'Marquer obtenu')+'</button>')+'</div>';
+  $('#sh-x').onclick=()=>$('#dlg').close();
+  if(!a)$('#sh-t').onclick=()=>{snap();if(S.tro[id])delete S.tro[id];else S.tro[id]=1;$('#dlg').close();render();toast(S.tro[id]?t.n+' : obtenu':'Retiré')};
+  openDlg();
+}
+function onboard(){
+  let pick=S.plat;
+  $('#dlg').onclose=null;
+  const draw=()=>{$('#sh').innerHTML='<p class="k">'+(R.on?'Connecté avec votre compte Claude':'Bienvenue')+'</p><h2>Sur quelle console jouez-vous ?</h2><p class="src">Cela choisit la liste à suivre : trophées PlayStation ou succès Xbox. Vous pourrez changer plus tard dans l\'onglet '+tName()+'.</p>'+
+    '<div class="plat"><button data-p="ps" class="'+(pick==='ps'?'on':'')+'" aria-pressed="'+(pick==='ps')+'">PS5<small>Trophées : platine, or, argent, bronze</small></button><button data-p="xb" class="'+(pick==='xb'?'on':'')+'" aria-pressed="'+(pick==='xb')+'">Xbox Series X|S<small>Succès et Gamerscore</small></button></div>'+
+    '<div class="acts"><button class="pri" id="ob-ok"'+(pick?'':' disabled style="opacity:.5"')+'>Commencer</button></div>';
+    document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{pick=b.dataset.p;draw()});
+    $('#ob-ok').onclick=()=>{if(!pick)return;S.plat=pick;$('#dlg').close();render();toast(pick==='xb'?'Suivi des succès Xbox activé':'Suivi des trophées PS5 activé')}};
+  draw();openDlg();
+}
+$('#view').addEventListener('click',e=>{
+  const o=e.target.closest('[data-open]');if(o)return sheet(o.dataset.open);
+  const tr=e.target.closest('[data-tro]');if(tr)return troSheet(tr.dataset.tro);
+  if(e.target.id==='chplat')return onboard();
+  const zi=e.target.closest('#z-in,#z-out,#z-fit,#z-full,#addpin');if(zi){const id=zi.id;
+    if(id==='z-fit'){VB=null;drawMap()}else if(id==='z-full'){FULL=!FULL;document.body.style.overflow=FULL?'hidden':'';render()}
+    else if(id==='addpin'){ADD=!ADD;render();toast(ADD?'Touchez la carte pour placer le repère':'Mode ajout terminé')}
+    else zoomAt(VB.x+VB.w/2,VB.y+VB.h/2,id==='z-in'?.7:1.43);return}
+  const pn=e.target.closest('[data-pin]');if(pn)return pinSheet(pn.dataset.pin);
+  const cpn=e.target.closest('[data-cpin]');if(cpn)return cpinSheet(cpn.dataset.cpin);
+  if(e.target.id==='showc'){SHOWC=!SHOWC;render();return}
+  const pg=e.target.closest('[data-pgo]');if(pg)return pinFoc(pg.dataset.pgo);
+  const bs=e.target.closest('[data-base]');if(bs){BASE=bs.dataset.base;VB=null;try{localStorage.setItem('suivi-gta6-base',BASE)}catch(x){}render();return}
+  if(e.target.id==='bgdel'){if(!confirm('Retirer la capture de cet appareil ? Les repères placés dessus restent enregistrés.'))return;idbSet(null);URL.revokeObjectURL(BGURL);BGURL=null;BASE='plan';VB=null;render();return}
+  const fc=e.target.closest('[data-foc]');if(fc){setFoc(fc.dataset.foc);render();return}
+  if(e.target.closest('#hidefound')){HIDE=!HIDE;render();return}
+  const rg=e.target.closest('[data-reg]');if(rg){SEL=rg.dataset.reg;render();if(innerWidth<900&&!rg.closest('svg'))return;const sec=document.querySelector('.mapwrap .sec');if(sec&&innerWidth<900)sec.scrollIntoView({block:'start',behavior:'smooth'});return}
+  const mk=e.target.closest('[data-mk]');if(mk){snap();const id=mk.dataset.mk;if(S.map[id])delete S.map[id];else S.map[id]=1;const sy=window.scrollY;render();window.scrollTo(0,sy);return}
+  const lg=e.target.closest('[data-lay-go]');if(lg){setFoc(lg.dataset.layGo)}
+  const c=e.target.closest('[data-c]');if(c){const it=CNT.find(x=>x.id===c.dataset.id);snap();S.cnt[it.id]=Math.max(0,Math.min(maxOf(it),(S.cnt[it.id]||0)+(+c.dataset.c)));render();return}
+  const m=e.target.closest('[data-max]');if(m){const it=CNT.find(x=>x.id===m.dataset.max);
+    $('#sh').innerHTML='<p class="k">Compteur</p><h2>'+esc(it.n)+'</h2><p class="src">'+esc(it.note)+'</p><label for="mx">Objectif</label><input id="mx" type="number" min="1" max="9999" inputmode="numeric" value="'+maxOf(it)+'"><label for="vv">Déjà faits</label><input id="vv" type="number" min="0" max="9999" inputmode="numeric" value="'+(S.cnt[it.id]||0)+'"><div class="acts"><button id="sh-x">Annuler</button><button class="pri" id="sh-ok">Enregistrer</button></div>';
+    $('#dlg').onclose=null;$('#sh-x').onclick=()=>$('#dlg').close();
+    $('#sh-ok').onclick=()=>{snap();const mx=Math.max(1,Math.min(9999,+$('#mx').value||it.max));S.max[it.id]=mx;S.cnt[it.id]=Math.max(0,Math.min(mx,+$('#vv').value||0));$('#dlg').close();render()};
+    openDlg();return}
+  if(e.target.id==='reset'){snap();const p=S.plat;S=blank();S.plat=p;render();toast('Progression remise à zéro')}
+});
+$('#view').addEventListener('submit',e=>{e.preventDefault();if(e.target.id!=='resume')return;snap();S.story=Math.max(0,Math.min(91,+$('#r-n').value|0));render();toast('Partie reprise à la mission '+Math.min(91,S.story+1))});
+document.addEventListener('click',e=>{if(DRAGGED){e.stopPropagation();e.preventDefault();DRAGGED=false}},true);
+$('#view').addEventListener('change',async e=>{if(e.target.id!=='bgfile')return;const f=e.target.files[0];if(!f)return;if(!/^image\//.test(f.type)){toast('Choisissez une image');return}
+  const ok=await useBlob(f);if(!ok){toast('Image illisible');return}const kept=await idbSet(f);render();toast(kept?'Capture importée : placez vos repères avec 📍':'Capture importée pour cette visite seulement (stockage indisponible)')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(FULL&&!$('#dlg').open){FULL=false;document.body.style.overflow='';render()}}});
+$('#view').addEventListener('keydown',e=>{const pk=e.target.closest&&e.target.closest('g[data-pin],g[data-cpin]');if(pk&&(e.key==='Enter'||e.key===' ')){e.preventDefault();return pk.dataset.pin?pinSheet(pk.dataset.pin):cpinSheet(pk.dataset.cpin)}const rg=e.target.closest&&e.target.closest('g[data-reg]');if(rg&&(e.key==='Enter'||e.key===' ')){e.preventDefault();SEL=rg.dataset.reg;render()}});
+{let rt;new ResizeObserver(()=>{clearTimeout(rt);rt=setTimeout(()=>{if(tab==='carte')drawMap()},80)}).observe(document.body)}
+$('#dlg').addEventListener('click',e=>{if(e.target===$('#dlg')&&S.plat)$('#dlg').close()});
+$('#dlg').addEventListener('cancel',e=>{if(!S.plat)e.preventDefault()});
+$('#undo').onclick=()=>{const p=undo.pop();if(p){S=JSON.parse(p);render();toast('Action annulée')}};
+const route=()=>{const h=location.hash.slice(1);tab=TABS.some(t=>t.id===h)?h:'histoire';render()};
+window.addEventListener('hashchange',()=>{route();$('main').scrollIntoView({block:'start'})});
+{let s=11,p='',g='';const r=()=>(s=s*16807%2147483647)/2147483647;
+ for(let i=0;i<=24;i++){const x=-600+i*100;g+='<line x1="600" y1="232" x2="'+(600+x*2.2)+'" y2="330"/>'}
+ [238,248,262,282,310].forEach(y=>g+='<line x1="0" y1="'+y+'" x2="1200" y2="'+y+'"/>');
+ [[70,1],[190,.8],[330,.65],[1010,.9],[1130,1.1]].forEach(([x,k])=>{const ht=(95+r()*25)*k,l=(r()-.5)*40,tx=x+l,ty=236-ht;p+='<path d="M'+x+' 236 Q'+(x+l/2)+' '+(236-ht/2)+' '+tx+' '+ty+'" stroke-width="'+(9*k)+'"/>';for(let j=0;j<6;j++){const a=(-170+j*32)*Math.PI/180,ex=tx+Math.cos(a)*46*k,ey=ty+Math.sin(a)*26*k+18*k;p+='<path d="M'+tx+' '+ty+' Q'+((tx+ex)/2)+' '+(ey-22*k)+' '+ex+' '+ey+'" stroke-width="'+(7*k)+'"/>'}});
+ $('#grid').innerHTML=g;$('#palms').innerHTML=p}
+const start=d=>{S=load(d);route();if(!S.plat)setTimeout(()=>{if(!S.plat&&!$('#dlg').open)onboard()},400);connect()};
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
