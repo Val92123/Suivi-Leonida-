@@ -173,7 +173,7 @@ footer{color:var(--mute);font-size:14px}footer p{max-width:62em}
 <nav class="tabs" aria-label="Catégories"><div class="wrap" id="tabs"></div></nav>
 <dialog id="dlg"><div class="sh" id="sh"></div></dialog>
 <div class="toast" id="toast" role="status"><span id="tm"></span><button id="undo">Annuler</button></div>
-<script src="data.js"></script><script src="basemap.js"></script>
+<script src="data.js"></script><script src="basemap.js"></script><script src="en-data.js"></script><script src="en.js"></script>
 <script>
 {
 const NOTE={
@@ -198,6 +198,7 @@ const NOTE={
 'Protective Custody':'Les choix commencent ici. Votre fin dépend de cette mission et de la finale, de la relation Jason-Lucia, de l\'épargne familiale et de votre profil criminel. Faites une sauvegarde manuelle avant : le jeu ne permet pas de rejouer une mission.',
 'The End of the Road':'La finale. Après le générique, le jeu vous replace juste avant, pour voir d\'autres fins sans recommencer.'
 };
+if(window.ENNOTE)Object.assign(NOTE,window.ENNOTE);
 const GR={p:['Platine','gp'],o:['Or','go'],a:['Argent','ga'],b:['Bronze','gb']};
 const TAGS=['Fun','Mémorable','Difficile','Facile','Longue','Frustrante'];
 const ic=d=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
@@ -422,7 +423,7 @@ function drawMap(){
     g+='<g class="reg" data-reg="'+r.id+'" tabindex="0" role="button" aria-label="'+esc(r.n)+'">'+shape+'</g>'});
   if(VB.w<700)BLAB.forEach(l=>{g+='<text x="'+l[1]+'" y="'+l[2]+'" text-anchor="middle" font-family="Inter,sans-serif" font-weight="700" letter-spacing="'+(1*k)+'" font-size="'+(l[3]?9.5:12)*k+'" fill="'+(l[3]?'#fff':'#e8f6fb')+'" fill-opacity="'+(l[3]?.95:.8)+'" paint-order="stroke" stroke="#2c3b2c" stroke-opacity="'+(l[3]?.85:.35)+'" stroke-width="'+(2.6*k)+'" font-style="'+(l[3]?'normal':'italic')+'" pointer-events="none">'+esc(l[0].toUpperCase())+'</text>'});
   REG.forEach(r=>{const [x,y]=r.c,its=rItems(r.id);
-    g+='<text x="'+x+'" y="'+(y-gap*0.95)+'" text-anchor="middle" font-family="Inter,sans-serif" font-weight="800" letter-spacing="'+(1.5*k)+'" font-size="'+lab+'" fill="#fff" paint-order="stroke" stroke="#1e2a1e" stroke-width="'+(3.5*k)+'" pointer-events="none">'+esc(r.n.replace('Comté de ','').toUpperCase())+'</text>';
+    g+='<text x="'+x+'" y="'+(y-gap*0.95)+'" text-anchor="middle" font-family="Inter,sans-serif" font-weight="800" letter-spacing="'+(1.5*k)+'" font-size="'+lab+'" fill="#fff" paint-order="stroke" stroke="#1e2a1e" stroke-width="'+(3.5*k)+'" pointer-events="none">'+esc(r.n.replace('Comté de ','').replace(/ County$/,'').toUpperCase())+'</text>';
     const ls=Object.keys(ML).filter(l=>its.some(m=>m.l===l));
     ls.forEach((l,i)=>{const cols=Math.min(2,ls.length),row=Math.floor(i/2),col=i%2,n=Math.min(2,ls.length-row*2);
       const bx=x+(n===1?0:(col-.5)*gap),by=y-gap*0.2+row*gap;const its2=its.filter(m=>m.l===l),left=its2.reduce((s,m)=>s+mTot(m)-mDone(m),0);
@@ -447,7 +448,7 @@ function vCarte(){
   const np=(S.pins||[]).filter(q=>q.b===BASE).length;
   h+='<a class="btn" href="https://gta6map.io" target="_blank" rel="noopener" style="display:flex;justify-content:center;align-items:center;min-height:48px;margin-top:12px;border-radius:14px;background:var(--pink);color:#fff;font-weight:700;text-decoration:none">Ouvrir la vraie carte complète (gta6map.io) ↗</a><p class="meta" style="margin-top:6px">Site de fans externe, avec ses propres publicités. Repérez-y l\'emplacement, puis cochez-le ici.</p>';
   h+='<div class="basebar"><span class="meta" style="margin:0">Fond :</span><button data-base="plan" aria-pressed="'+(BASE==='plan')+'">Plan de l\'app</button>'+(BGURL?'<button data-base="img" aria-pressed="'+(BASE==='img')+'">Ma capture</button>':'')+'<label class="btn">'+(BGURL?'Changer de capture':'Importer ma capture de la carte')+'<input type="file" id="bgfile" accept="image/*"></label>'+(BGURL?'<button id="bgdel">Retirer la capture</button>':'')+'</div><div class="basebar"><button id="showc" aria-pressed="'+SHOWC+'"'+(BASE!=='plan'?' disabled':'')+'>Repères des joueurs <span class="meta" style="margin:0">'+CP.filter(q=>!cHidden(q)).length+'</span></button><span class="meta" style="margin:0">'+(R.on?'Contour blanc : repère d\'un joueur. Contour vert : confirmé.':'Partage entre joueurs pas encore disponible sur cette version : vos repères restent sur votre appareil.')+'</span></div><p class="meta">'+np+' repère'+(np>1?'s':'')+' sur ce fond. Votre capture reste sur cet appareil : elle n\'est jamais envoyée ni partagée. Vos repères, eux, sont sauvegardés avec votre progression.</p>';
-  h+='<div class="chiprow" role="group" aria-label="Zones">'+REG.map(z=>{const left=rItems(z.id).reduce((s,m)=>s+mTot(m)-mDone(m),0);return '<button data-reg="'+z.id+'" aria-pressed="'+(SEL===z.id)+'">'+esc(z.n.replace('Comté de ',''))+' <span>'+left+'</span></button>'}).join('')+(LON.gang?'<button data-reg="?" aria-pressed="'+unk+'">Lieu à confirmer <span>'+rItems('?').reduce((s,m)=>s+mTot(m)-mDone(m),0)+'</span></button>':'')+'</div></div>';
+  h+='<div class="chiprow" role="group" aria-label="Zones">'+REG.map(z=>{const left=rItems(z.id).reduce((s,m)=>s+mTot(m)-mDone(m),0);return '<button data-reg="'+z.id+'" aria-pressed="'+(SEL===z.id)+'">'+esc(z.n.replace('Comté de ','').replace(/ County$/,''))+' <span>'+left+'</span></button>'}).join('')+(LON.gang?'<button data-reg="?" aria-pressed="'+unk+'">Lieu à confirmer <span>'+rItems('?').reduce((s,m)=>s+mTot(m)-mDone(m),0)+'</span></button>':'')+'</div></div>';
   const fo=COL.find(o=>o.id===FOC);
   if(fo){h+='<div><section class="sec" style="margin-top:0"><header><h2>'+esc(fo.n)+'</h2><span>'+colSum(fo).join(' / ')+'</span></header><p class="meta">'+esc(fo.hint)+'</p>'+fo.cnt.map(i=>{const c=CNT.find(x=>x.id===i);return ctrRow(c)+(c.note?'<p class="meta" style="margin:-4px 0 10px">'+esc(c.note)+'</p>':'')}).join('')+pinList(FOCPC[fo.id])+(fo.links?'<p class="meta">Pour les positions exactes, ces cartes de fans (sites externes) :<br>'+fo.links.map(x=>'<a href="'+x[1]+'" target="_blank" rel="noopener" style="color:var(--cyan)">'+esc(x[0])+'</a>').join(' · ')+'</p>':'')+'</section></div></div>';return h}
   h+='<div><section class="sec" style="margin-top:0"><header><h2>'+(unk?'Lieu à confirmer':esc(r.n))+'</h2><span>'+(unk?'Pas encore publié par les guides':esc(r.s))+'</span></header>';
